@@ -34,9 +34,12 @@ analysis/
   baseline_substrate_sensitivity.py   the baseline re-estimated from several generated samples as the coordinate substrate
   relax_samples.py               restrained minimization of every sample (OpenMM, AMBER RNA.OL3, GBn2)
   ensemble_analyses.py           clearing, target-level statistics, displacement criteria and concordance for one ensemble
+  continuous_contrast.py         target-level continuous angle-versus-distance contrast (exact Wilcoxon signed-rank)
+  instrument_controls.py         positive control and coordinate-class symmetry of the baseline on known variation
   config/                        target lists for the displacement, concordance and apo/holo-pair analyses
 data/
   clearing_signal_ratios.csv     signal-to-baseline ratios of the 24 coordinate pairs (8 targets) behind Tables 5 and 6
+  clearing_signal_ratios_7kd1_3000.csv   the same ratios for 7KD1 from its 3,000-attempt baseline
   cohort/cohort_audit.csv        structures of the cohort targets with RNA3DB status, Rfam family and training-chain counts
   cohort/target_sequences.csv    model-input sequence of each of the 11 generated targets, by prediction directory name
 tests/validate_collective_coords.py   synthetic-geometry validation of the coordinate extraction
@@ -197,3 +200,12 @@ python family_exposure_check.py --ratios ../data/clearing_signal_ratios.csv --au
 ## Citation
 
 See `CITATION.cff`.
+
+Continuous contrast and instrument controls, run from `analysis/`. The controls use the example predictions and base-pair
+maps distributed in the RNAbpFlow source tree (`Predictions/2oiu_P`, `Predictions/8tux_R`, `Inputs/`):
+
+```bash
+python continuous_contrast.py ../data/clearing_signal_ratios.csv
+python continuous_contrast.py ../data/clearing_signal_ratios.csv ../data/clearing_signal_ratios_7kd1_3000.csv
+python instrument_controls.py --rnabpflow-root <RNAbpFlow source directory> --out instrument_controls.json
+```
