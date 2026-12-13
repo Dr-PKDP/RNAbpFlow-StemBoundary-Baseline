@@ -4,7 +4,8 @@ The clearing procedure (pipeline/clearing.py: perturbed_z with the stem-correspo
 to ensembles of 100 members built from a substrate structure with known variation. The first member of every ensemble is
 the baseline substrate, as in the study.
 
-  noise        isotropic Gaussian noise on every C1' atom (sigma = 0.25, 0.5, 1, 2 A); no inter-helix motion.
+  noise        isotropic Gaussian noise on every C1' atom (sigma = 0.25, 0.5, 1, 2 A); no inter-helix motion. The
+               baseline is computed on the first (noisy) member and, as a sensitivity, on the noise-free sample.
   translation  0.25 A noise plus a rigid translation of one stem along the line joining the closest points of the two
                axis segments of a matched stem pair, SD = 1, 2, 4 x the baseline SD of that distance.
   rotation     0.25 A noise plus a rigid rotation of the same stem about its axis centre and the normal to the two axes,
@@ -49,13 +50,14 @@ def stems_by_id(db):
     return {s.id: s for s in stems}
 
 
-def ratios(ens, db, npert):
+def ratios(ens, db, npert, substrate=None):
     Z, labels = [], None
     for c in ens:
         z, labels = extract_z(c, db)
         Z.append(z)
     Z = np.array(Z)
-    zs, base_labels = perturbed_z(ens[0], db, n_perturbations=npert, seed=0, correspondence=True)
+    zs, base_labels = perturbed_z(ens[0] if substrate is None else substrate, db, n_perturbations=npert, seed=0,
+                                  correspondence=True)
     assert list(base_labels) == list(labels)
     if len(zs) < 10:
         return None, len(zs)
@@ -187,9 +189,11 @@ def main():
             X0 = read_c1_coords(root / "Predictions" / name / f"{sample}.pdb")
             for npert in (300, 3000):
                 for sigma in SIGMAS:
-                    rows, n_acc = ratios(noisy(X0, sigma, np.random.default_rng(1)), db, npert)
-                    out["noise"][f"{name}/{sample}/{npert}/{sigma}"] = (
-                        {"accepted": n_acc, **summary(rows)} if rows else {"accepted": n_acc, "estimable": False})
+                    # baseline substrate: the first ensemble member (noisy, as in the study) or the noise-free sample
+                    for tag, sub in (("member0", None), ("noise_free", X0)):
+                        rows, n_acc = ratios(noisy(X0, sigma, np.random.default_rng(1)), db, npert, substrate=sub)
+                        out["noise"][f"{name}/{sample}/{npert}/{sigma}/{tag}"] = (
+                            {"accepted": n_acc, **summary(rows)} if rows else {"accepted": n_acc, "estimable": False})
         X0 = read_c1_coords(root / "Predictions" / name / "Sample_0.pdb")
         out["controls"][name] = {"attempts": budgets[name], **controls(X0, db, budgets[name])}
     for La in (2, 3, 4, 6, 9):
