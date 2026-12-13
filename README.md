@@ -36,6 +36,7 @@ analysis/
   ensemble_analyses.py           clearing, target-level statistics, displacement criteria and concordance for one ensemble
   continuous_contrast.py         target-level continuous angle-versus-distance contrast (exact Wilcoxon signed-rank)
   instrument_controls.py         positive control and coordinate-class symmetry of the baseline on known variation
+  cohort_noise_reference.py      noise reference, positive controls and stem lengths on each target's own baseline substrate
   config/                        target lists for the displacement, concordance and apo/holo-pair analyses
 data/
   clearing_signal_ratios.csv     signal-to-baseline ratios of the 24 coordinate pairs (8 targets) behind Tables 5 and 6
@@ -208,4 +209,11 @@ maps distributed in the RNAbpFlow source tree (`Predictions/2oiu_P`, `Prediction
 python continuous_contrast.py ../data/clearing_signal_ratios.csv
 python continuous_contrast.py ../data/clearing_signal_ratios.csv ../data/clearing_signal_ratios_7kd1_3000.csv
 python instrument_controls.py --rnabpflow-root <RNAbpFlow source directory> --out instrument_controls.json
+```
+
+The noise reference on the cohort's own baseline substrates, run from `analysis/`:
+
+```bash
+python cohort_noise_reference.py --sample-root ../data/Predictions --bpmaps-root ../data/Inputs \
+    --out cohort_noise_reference.json
 ```
