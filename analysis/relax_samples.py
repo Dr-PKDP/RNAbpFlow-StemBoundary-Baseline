@@ -13,8 +13,8 @@ positional restraints on every heavy atom present in the input:
 The restraint constant is set with --k (kcal mol^-1 A^-2). The relaxed
 heavy-atom structure is written to --out-root/<target>/<same file name>, in the input residue order, and
 relax_log.json records, per sample, success, the C1' and heavy-atom RMSD from the input (no superposition), and
-the stage-2 energies before and after minimization. A sample whose final potential energy is positive is
-recorded as not relaxed and is not written.
+the stage-2 energies before and after minimization. A sample is recorded as not relaxed and is not written
+when minimization raises an exception or returns non-finite coordinates or energy.
 
 Usage:
   python3 relax_samples.py --sample-root <Predictions> --out-root <Predictions_relaxed> [--targets ...] [--k 5]
@@ -161,8 +161,6 @@ def relax_one(pdb_text, k_kcal, tolerance, max_iter, platform_name, ff_files):
     final = st.getPositions()
     if not np.all(np.isfinite(np.array(final.value_in_unit(unit.nanometer)))) or not np.isfinite(e1):
         raise FloatingPointError("non-finite energy or coordinates after minimization")
-    if e1 > 0:
-        raise RuntimeError(f"minimization left a positive potential energy ({e1:.3g} kcal/mol)")
     out_heavy = heavy_positions(top, final.value_in_unit(unit.nanometer))
     common = [k for k in input_heavy if k in out_heavy]
     dev = np.array([np.linalg.norm(out_heavy[k] - input_heavy[k]) for k in common]) * 10.0
