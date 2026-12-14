@@ -37,6 +37,7 @@ analysis/
   continuous_contrast.py         target-level continuous angle-versus-distance contrast (exact Wilcoxon signed-rank)
   instrument_controls.py         positive control and coordinate-class symmetry of the baseline on known variation
   cohort_noise_reference.py      noise reference, positive controls and stem lengths on each target's own baseline substrate
+  perturbation_set_audit.py     distinct maps among the accepted perturbations and baseline-variance stability between attempt budgets
   config/                        target lists for the displacement, concordance and apo/holo-pair analyses
 data/
   clearing_signal_ratios.csv     signal-to-baseline ratios of the 24 coordinate pairs (8 targets) behind Tables 5 and 6
@@ -217,4 +218,5 @@ The noise reference on the cohort's own baseline substrates, run from `analysis/
 ```bash
 python cohort_noise_reference.py --sample-root ../data/Predictions --bpmaps-root ../data/Inputs \
     --out cohort_noise_reference.json
+python perturbation_set_audit.py ../data/cohort_noise_reference.json
 ```
