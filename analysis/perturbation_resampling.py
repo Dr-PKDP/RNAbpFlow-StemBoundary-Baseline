@@ -12,6 +12,9 @@ Usage:
     python perturbation_resampling.py --targets t07 7kd1 --sample-root ../data/Predictions \\
         --bpmaps-root ../data/Inputs --out perturbation_resampling.json
     python perturbation_resampling.py --selftest
+
+By default the accepted set is the stem-correspondence set used for the baseline; --length-only gives the equal-length
+set (acceptance requires only the vector length) used for the equal-length rows of the manuscript's subsampling table.
 """
 import argparse
 import json
@@ -55,6 +58,7 @@ def main():
     ap.add_argument("--bpmaps-root", type=Path)
     ap.add_argument("--pipeline-dir", type=Path, default=Path("../pipeline"))
     ap.add_argument("--n-perturbations", type=int, default=300)
+    ap.add_argument("--length-only", action="store_true", help="equal-length acceptance rule instead of stem correspondence")
     ap.add_argument("--out", type=Path, default=Path("perturbation_resampling.json"))
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
@@ -66,7 +70,7 @@ def main():
     for tid in a.targets:
         db = load_consensus_structure(tid, a.bpmaps_root / tid)
         first = sorted((a.sample_root / tid).glob("Sample_*.pdb"))[0]
-        zs, _ = perturbed_z(read_c1_coords(first), db, a.n_perturbations, seed=0)
+        zs, _ = perturbed_z(read_c1_coords(first), db, a.n_perturbations, seed=0, correspondence=not a.length_only)
         res = subsample_stability(zs)
         result[tid] = {"n_accepted": int(len(zs)), "sizes": res}
         print(tid, "accepted", len(zs))
