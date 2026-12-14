@@ -41,6 +41,7 @@ analysis/
 data/
   clearing_signal_ratios.csv     signal-to-baseline ratios of the 24 coordinate pairs (8 targets) behind Tables 5 and 6
   clearing_signal_ratios_7kd1_3000.csv   the same ratios for 7KD1 from its 3,000-attempt baseline
+  cohort_noise_reference.json    output of cohort_noise_reference.py on the nine cohort targets (observed contrasts, noise references, controls)
   cohort/cohort_audit.csv        structures of the cohort targets with RNA3DB status, Rfam family and training-chain counts
   cohort/target_sequences.csv    model-input sequence of each of the 11 generated targets, by prediction directory name
 tests/validate_collective_coords.py   synthetic-geometry validation of the coordinate extraction
